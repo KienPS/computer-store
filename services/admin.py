@@ -1,13 +1,14 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 from .models import ServiceCategory, Service, ServiceReview
 from django.utils.html import format_html
 
-class ServiceCategoryAdmin(admin.ModelAdmin):
+class ServiceCategoryAdmin(ModelAdmin):
     list_display = ('name', 'slug', 'icon')
     search_fields = ('name',)
     prepopulated_fields = {'slug': ('name',)}
 
-class ServiceAdmin(admin.ModelAdmin):
+class ServiceAdmin(ModelAdmin):
     list_display = ('name', 'category', 'price', 'duration_in_minutes', 'is_featured', 'average_rating')
     list_filter = ('category', 'is_featured')
     search_fields = ('name', 'description')
@@ -36,7 +37,7 @@ class ServiceAdmin(admin.ModelAdmin):
         return obj.duration_in_minutes()
     duration_in_minutes.short_description = 'Duration (min)'
 
-class ServiceReviewAdmin(admin.ModelAdmin):
+class ServiceReviewAdmin(ModelAdmin):
     list_display = ('service', 'user', 'rating_stars', 'created_at')
     list_filter = ('rating', 'created_at')
     search_fields = ('service__name', 'user__username', 'comment')

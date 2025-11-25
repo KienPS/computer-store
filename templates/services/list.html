@@ -1,15 +1,20 @@
 {% extends 'base.html' %}
-{% block title %}Sản phẩm{% endblock %}
+{% load static %}
+{% block title %}Sản phẩm - Điện Tử Xanh{% endblock %}
 {% block content %}
 <section class="services-list">
     <div class="search-bar">
         <form method="get" action="{% url 'services:search' %}">
-            <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..." value="{{ query|default:'' }}" class="search-input">
-            <button type="submit" class="btn search-btn"><i class="fas fa-search"></i> Tìm kiếm</button>
+            <input type="text" name="q" placeholder="Tìm kiếm sản phẩm..." value="{{ query|default:'' }}">
+            <button type="submit" class="btn">
+                <i class="fas fa-search"></i> Tìm kiếm
+            </button>
         </form>
     </div>
 
-    <h1 class="service-list-title">Danh sách sản phẩm</h1>
+    <h1 class="service-list-title">
+        <i class="fas fa-laptop" style="color: var(--primary);"></i> Danh sách sản phẩm
+    </h1>
     
     {% if services %}
     <div class="service-grid">
@@ -17,6 +22,10 @@
         <div class="service-card">
             {% if service.image %}
             <img src="{{ service.image.url }}" alt="{{ service.name }}" class="service-image">
+            {% else %}
+            <div class="service-image" style="background: var(--gray-200); display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-laptop" style="font-size: 3rem; color: var(--gray-400);"></i>
+            </div>
             {% endif %}
             <h3>{{ service.name }}</h3>
             {% if service.category %}
@@ -24,21 +33,28 @@
             {% endif %}
             <p>{{ service.description|truncatewords:20 }}</p>
             <div class="service-meta">
-                <span class="price">{{ service.price }} VND</span>
-                <span class="duration">{{ service.duration_in_minutes }} phút</span>
+                <span class="price">{{ service.price|floatformat:0 }} VNĐ</span>
+                {% if service.duration_in_minutes %}
+                <span class="duration"><i class="fas fa-clock"></i> {{ service.duration_in_minutes }} phút</span>
+                {% endif %}
             </div>
             <div class="service-actions">
-                <a href="{{ service.get_absolute_url }}" class="btn">Chi tiết</a>
-                <a href="{% url 'bookings:book_now' %}?service={{ service.id }}" class="btn">Đặt ngay</a>
+                <a href="{{ service.get_absolute_url }}" class="btn btn-secondary">
+                    <i class="fas fa-eye"></i> Chi tiết
+                </a>
+                <a href="{% url 'bookings:book_now' %}?service={{ service.id }}" class="btn">
+                    <i class="fas fa-cart-plus"></i> Đặt ngay
+                </a>
             </div>
         </div>
         {% endfor %}
     </div>
 
+    {% if services.has_other_pages %}
     <div class="pagination">
         {% if services.has_previous %}
-            <a href="?page=1">&laquo; Đầu</a>
-            <a href="?page={{ services.previous_page_number }}">Trước</a>
+            <a href="?page=1"><i class="fas fa-angle-double-left"></i></a>
+            <a href="?page={{ services.previous_page_number }}"><i class="fas fa-angle-left"></i></a>
         {% endif %}
 
         <span class="current">
@@ -46,13 +62,18 @@
         </span>
 
         {% if services.has_next %}
-            <a href="?page={{ services.next_page_number }}">Tiếp</a>
-            <a href="?page={{ services.paginator.num_pages }}">Cuối &raquo;</a>
+            <a href="?page={{ services.next_page_number }}"><i class="fas fa-angle-right"></i></a>
+            <a href="?page={{ services.paginator.num_pages }}"><i class="fas fa-angle-double-right"></i></a>
         {% endif %}
     </div>
+    {% endif %}
+    
     {% else %}
-    <p>Hiện không có sản phẩm nào.</p>
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <i class="fas fa-box-open" style="font-size: 5rem; color: var(--gray-300); margin-bottom: 1.5rem;"></i>
+        <h3 style="color: var(--gray-500); margin-bottom: 0.5rem;">Không tìm thấy sản phẩm</h3>
+        <p style="color: var(--gray-400);">Hiện chưa có sản phẩm nào trong danh mục này.</p>
+    </div>
     {% endif %}
 </section>
 {% endblock %}
-

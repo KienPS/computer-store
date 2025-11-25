@@ -1,15 +1,17 @@
 {% extends 'base.html' %}
-
+{% load static %}
+{% block title %}Đăng ký - Điện Tử Xanh{% endblock %}
 {% block content %}
 <section class="auth-form">
-    <div class="form-container">
+    <div class="form-container" style="max-width: 550px;">
         <div class="auth-avatar">
-            <img src="/static/images/default-avartar.jpg" alt="User Avatar">
+            <img src="{% static 'images/default-avartar.jpg' %}" alt="Avatar">
         </div>
-        <h2 class="welcome-title">Welcome to Điện Tử XANH!</h2>
+        <h2 class="welcome-title">Tạo tài khoản mới</h2>
         
         {% if form.errors %}
         <div class="alert error">
+            <i class="fas fa-exclamation-circle"></i>
             {% for field in form %}
                 {% for error in field.errors %}
                     <p>{{ error }}</p>
@@ -21,34 +23,58 @@
         </div>
         {% endif %}
         
-        <form method="post" class="login-form">
+        <form method="post" class="register-form">
             {% csrf_token %}
             
-            <div class="form-group">
-                
-                <input type="text" name="username" id="id_username" placeholder="Tên đăng nhập" required>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="id_first_name"><i class="fas fa-user"></i> Họ</label>
+                    {{ form.first_name }}
+                </div>
+                <div class="form-group">
+                    <label for="id_last_name">Tên</label>
+                    {{ form.last_name }}
+                </div>
             </div>
             
             <div class="form-group">
-                
-                <input type="email" name="email" id="id_email" placeholder="Email" required>
+                <label for="id_username"><i class="fas fa-at"></i> Tên đăng nhập</label>
+                {{ form.username }}
             </div>
             
             <div class="form-group">
-                
-                <input type="password" name="password1" id="id_password1" placeholder="Mật khẩu" required>
+                <label for="id_email"><i class="fas fa-envelope"></i> Email</label>
+                {{ form.email }}
             </div>
             
             <div class="form-group">
-                
-                <input type="password" name="password2" id="id_password2" placeholder="Xác nhận mật khẩu" required>
+                <label for="id_phone_number"><i class="fas fa-phone"></i> Số điện thoại</label>
+                {{ form.phone_number }}
             </div>
             
-            <button type="submit" class="btn btn-login login-btn">ĐĂNG KÝ</button>
+            <div class="form-group">
+                <label for="id_password1"><i class="fas fa-lock"></i> Mật khẩu</label>
+                {{ form.password1 }}
+                <small style="color: var(--gray-500); font-size: 0.8rem; display: block; margin-top: 0.5rem;">
+                    Mật khẩu tối thiểu 8 ký tự, bao gồm chữ và số
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password2"><i class="fas fa-lock"></i> Xác nhận mật khẩu</label>
+                {{ form.password2 }}
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; padding: 0.875rem; font-size: 1rem; margin-top: 0.5rem;">
+                <i class="fas fa-user-plus"></i> ĐĂNG KÝ
+            </button>
         </form>
         
-        <div class="auth-links">
-            <p>Đã có tài khoản? <a href="{% url 'accounts:login' %}">Đăng nhập ngay</a></p>
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-200); text-align: center;">
+            <p style="color: var(--gray-500);">
+                Đã có tài khoản? 
+                <a href="{% url 'accounts:login' %}" style="font-weight: 600;">Đăng nhập ngay</a>
+            </p>
         </div>
     </div>
 </section>

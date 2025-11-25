@@ -1,538 +1,295 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Đặt hàng{% endblock %}
+{% block title %}Đặt hàng - Điện Tử Xanh{% endblock %}
 {% block content %}
-<main style="margin-top: -5px; padding: 20px;">
-    <div class="booking-container">
+<div class="booking-container">
+    <div class="booking-form">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 70px; height: 70px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <i class="fas fa-shopping-cart" style="font-size: 1.75rem; color: var(--white);"></i>
+            </div>
+            <h2 style="color: var(--dark); margin-bottom: 0.5rem;">Đặt hàng trực tuyến</h2>
+            <p style="color: var(--gray-500);">Vui lòng điền thông tin bên dưới</p>
+        </div>
         
-        <div class="booking-form">
-            <div class="form-header">
-                <h2>Đặt hàng trực tuyến</h2>
-                <img src="{% static 'images/logodientuxanh.png' %}" alt="Logo" class="logo">
-                <p class="instruction">Quý khách vui lòng điền vào phiếu dưới đây</p>
+        <form id="booking-form" method="post" style="background: transparent; box-shadow: none; padding: 0;">
+            {% csrf_token %}
+            <input type="hidden" id="booking-id" name="booking_id" value="">
+            
+            <div class="form-group">
+                <label for="id_service"><i class="fas fa-laptop"></i> Chọn sản phẩm</label>
+                {{ form.service }}
             </div>
             
-            <form class="form-booking" id="booking-form" method="post">
-                {% csrf_token %}
-                <input type="hidden" id="booking-id" name="booking_id" value="">
-                <div class="form-group">
-                    <label for="id_service">Lựa chọn sản phẩm</label>
-                    {{ form.service }}
-                </div>
-                <div class="form-group">
-                    <label for="id_booking_date">Chọn ngày và giờ</label>
-                    {{ form.booking_date }}
-                </div>
-                <div class="form-group">
-                    <label for="id_notes">Để lại ghi chú</label>
-                    {{ form.notes }}
-                </div>
-                <button type="button" class="btn" onclick="submitBookingForm()">Gửi đặt hàng</button>
-            </form>
-            <h3>XIN QUÝ KHÁCH LƯU Ý</h3>
-            <ul>
-                <li>Giờ mở cửa cuối cùng vào lúc 22h30 tối</li>
-                <li>Hủy đơn trước ít nhất 2 giờ</li>
+            <div class="form-group">
+                <label for="id_booking_date"><i class="fas fa-calendar-alt"></i> Ngày nhận hàng mong muốn</label>
+                {{ form.booking_date }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_notes"><i class="fas fa-sticky-note"></i> Ghi chú</label>
+                {{ form.notes }}
+            </div>
+            
+            <button type="button" class="btn btn-lg" style="width: 100%;" onclick="submitBookingForm()">
+                <i class="fas fa-paper-plane"></i> Gửi đặt hàng
+            </button>
+        </form>
+        
+        <div style="margin-top: 2rem; padding: 1.5rem; background: var(--gray-50); border-radius: var(--radius-lg);">
+            <h4 style="margin-bottom: 1rem; color: var(--dark);"><i class="fas fa-info-circle" style="color: var(--primary);"></i> Lưu ý</h4>
+            <ul style="color: var(--gray-600); font-size: 0.9rem; padding-left: 1.25rem; margin: 0;">
+                <li style="margin-bottom: 0.5rem;">Thời gian làm việc: 8h00 - 22h00</li>
+                <li style="margin-bottom: 0.5rem;">Hủy đơn trước ít nhất 2 giờ</li>
                 <li>Mang theo thẻ thành viên nếu có</li>
             </ul>
-            
-            <div class="social-icons">
-                <a href="#"><img src="{% static 'images/facebook-icon.jpg' %}" alt="Facebook"></a>
-                <a href="#"><img src="{% static 'images/zalo-icon.png' %}" alt="Zalo"></a>
-                <a href="#"><img src="{% static 'images/instagram-icon.jpg' %}" alt="Instagram"></a>
+        </div>
+    </div>
+    
+    <div class="booking-info">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="width: 70px; height: 70px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <i class="fas fa-store" style="font-size: 1.75rem; color: var(--white);"></i>
+            </div>
+            <h2 style="color: var(--dark); margin-bottom: 0.5rem;">Liên hệ trực tiếp</h2>
+            <p style="color: var(--gray-500);">Hoặc đến cửa hàng để được tư vấn</p>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--gray-50); border-radius: var(--radius); margin-bottom: 0.75rem;">
+                <i class="fas fa-phone" style="color: var(--primary); font-size: 1.25rem;"></i>
+                <div>
+                    <small style="color: var(--gray-500);">Hotline</small>
+                    <p style="margin: 0; font-weight: 600;">0837199654</p>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--gray-50); border-radius: var(--radius); margin-bottom: 0.75rem;">
+                <i class="fas fa-envelope" style="color: var(--primary); font-size: 1.25rem;"></i>
+                <div>
+                    <small style="color: var(--gray-500);">Email</small>
+                    <p style="margin: 0; font-weight: 600;">info@dientuxanh.com</p>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--gray-50); border-radius: var(--radius);">
+                <i class="fas fa-map-marker-alt" style="color: var(--primary); font-size: 1.25rem;"></i>
+                <div>
+                    <small style="color: var(--gray-500);">Địa chỉ</small>
+                    <p style="margin: 0; font-weight: 600;">02 Hồ Nghinh, Phước Mỹ, Sơn Trà, Đà Nẵng</p>
+                </div>
             </div>
         </div>
         
-        <div class="booking-info">
-            <div class="form-header">
-                <h2>Đặt hàng trực tiếp</h2>
-                <img src="{% static 'images/logodientuxanh.png' %}" alt="Logo" class="logo">
-                <p class="instruction">Quý khách vui lòng đặt trực tiếp theo thông tin dưới đây</p>
-            </div>
-            
-            <div class="contact-details">
-                <div class="form-group">
-                    <input type="text" value="SDT: 0837199654" readonly placeholder="Điện thoại">
-                </div>
-                <div class="form-group">
-                    <input type="text" value="Email: info@dientuxanh.com" readonly placeholder="Email">
-                </div>
-                <div class="form-group">
-                    <input type="text" value="02 Hồ Nghinh, Phước Mỹ, Sơn Trà, tp. Đà Nẵng" readonly placeholder="Địa chỉ">
-                </div>
-            </div>
-            
-            <div class="map-container">
-                <iframe 
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3977231.4597448385!2d104.208093276093!3d13.224368686122595!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x314218d63bc3cdd7%3A0x786a3e6fa5fcd7cb!2zU2nDqnUgdJjhu4sgxJBp4buHbiBtw6F5IFhhbmg!5e0!3m2!1svi!2s!4v1746496981750!5m2!1svi!2s" 
-                    width="100%" 
-                    height="250" 
-                    style="border:10px solid #B78E80; border-radius:8px;" 
-                    allowfullscreen="" 
-                    loading="lazy">
-                </iframe>
-                <h3>XIN QUÝ KHÁCH LƯU Ý</h3>
-                <ul>
-                    <li>Giờ mở cửa cuối cùng vào lúc 22h30 tối</li>
-                    <li>Hủy đơn trước ít nhất 2 giờ</li>
-                    <li>Mang theo thẻ thành viên nếu có</li>
-                </ul>
-            </div>
-            
-            <div class="social-icons">
-                <a href="#"><img src="{% static 'images/facebook-icon.jpg' %}" alt="Facebook"></a>
-                <a href="#"><img src="{% static 'images/zalo-icon.png' %}" alt="Zalo"></a>
-                <a href="#"><img src="{% static 'images/instagram-icon.jpg' %}" alt="Instagram"></a>
-            </div>
+        <div class="map-container" style="border-radius: var(--radius-lg); overflow: hidden;">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3977231.4597448385!2d104.208093276093!3d13.224368686122595!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x314218d63bc3cdd7%3A0x786a3e6fa5fcd7cb!2zU2nDqnUgdJjhu4sgxJBp4buHbiBtw6F5IFhhbmg!5e0!3m2!1svi!2s!4v1746496981750!5m2!1svi!2s" 
+                width="100%" 
+                height="200" 
+                style="border: none;"
+                allowfullscreen="" 
+                loading="lazy">
+            </iframe>
         </div>
-    </div>
-
-    
-    <div id="cod-modal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('cod-modal')">&times;</span>
-            <div class="form-header">
-                <h2>Thanh toán COD</h2>
-                <p class="instruction">Vui lòng nhập địa chỉ nhận hàng</p>
-            </div>
-            <div class="form-group">
-                <label for="cod-address">Địa chỉ nhận hàng</label>
-                <input type="text" id="cod-address" placeholder="Nhập địa chỉ giao hàng">
-            </div>
-            <button type="button" class="btn" onclick="closeModal('cod-modal')">Đóng</button>
-            <button type="button" class="btn" onclick="processPayment('cod')">Thanh toán</button>
-        </div>
-    </div>
-
-    
-    <div id="vnpay-modal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('vnpay-modal')">&times;</span>
-            <div class="form-header">
-                <h2>Thanh toán qua QR PAY</h2>
-                <p class="instruction">Vui lòng quét QR hoặc nhập tài khoản ngân hàng</p>
-            </div>
-            <div class="form-group">
-                <div style="text-align: center;">
-                    <p>Mã QR:</p>
-                    <img src="{% static 'images/qr.png' %}" alt="QR Code" width="200">
-                </div>
-                <label for="card-name">Tên tài khoản: Quản Văn Dũng</label>
-                <label for="card-name">Số tài khoản: 29100388888</label>
-                <label for="card-name">Ngân hàng: Techcombank</label>
-                <label for="card-name">Nội dung chuyển khoản: thanhtoan_donhang_computer_store</label>
-            </div>
-            <button type="button" class="btn" onclick="closeModal('vnpay-modal')">Đóng</button>
-            <button type="button" class="btn" onclick="processPayment('vnpay')">Thanh toán</button>
-        </div>
-    </div>
-
-
-    <div id="success-modal" class="modal">
-        <div class="modal-content">
-            <div class="form-header">
-                <h2>Đặt hàng thành công!</h2>
-                <p class="instruction">Cảm ơn bạn đã đặt hàng. Chúng tôi sẽ liên hệ sớm!</p>
-            </div>
-            <button type="button" class="btn" onclick="completePayment()">OK</button>
-        </div>
-    </div>
-</main>
-
-<style>
-    .booking-container {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto auto;
-        gap: 2rem;
-        max-width: 1200px;
-        margin: 0 auto;
-        align-items: start;
-    }
-    
-    .booking-form {
-        background: #fff;
-        padding: 2rem;
-        border-radius: 8px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        border: 20px solid #B78E80;
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        list-style-type: disc;
-        color: black; 
-    }
-
-    .booking-form h3 {
-        margin-top: 47px;
-    }
-    .booking-form ul li::marker {
-        color: white; 
-    }
-    
-    .booking-info {
-        background: #fff;
-        padding: 2rem;
-        border-radius: 8px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        border: 20px solid #B78E80;
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        margin-top: 0rem;
-    }
-
-    .form-booking {
-        box-shadow: none !important; 
-        border: none !important; 
-        outline: none !important;
-        margin-top: -30px;
-    }
-
-    .form-header {
-        text-align: center;
-        margin-bottom: 1.5rem;
-    }
-    
-    .form-header h2 {
-        color: #B78E80;
-        margin-bottom: 0.5rem;
-    }
-    
-    .logo {
-        width: 60px;
-        height: 60px;
-        margin: 0.5rem auto;
-        display: block;
-        border-radius: 50%; 
-        object-fit: cover;
-    }
-    
-    .instruction {
-        color: #000000;
-        font-style: italic;
-        margin-bottom: 0;
-    }
-    
-    .form-group {
-        margin-bottom: 1.5rem;
-    }
-    
-    .form-group label {
-        display: block;
-        margin-bottom: 0.5rem;
-        color: #000000;
-        text-align: center;
-    }
-    
-    .form-group select,
-    .form-group input,
-    .form-group textarea {
-        width: 100%;
-        padding: 0.8rem;
-        resize: none;
-        border: 1px solid #ddd;
-        border-radius: 25px;
-        font-size: 1rem;
-        background: #B78E80;
-        color: white;
-    }
-
-    ::placeholder {
-        color: white;
-        opacity: 1; 
-    }
-
-    textarea::placeholder,
-    input::placeholder {
-        color: white;
-        opacity: 1;
-    }
-    
-    .btn {
-        background-color: #B78E80;
-        color: white;
-        border: none;
-        padding: 0.8rem;
-        border-radius: 25px;
-        font-size: 1rem;
-        cursor: pointer;
-        width: 100%;
-        margin-top: auto;
-    }
-    
-    .contact-details {
-        margin-bottom: 1.5rem;
-    }
-    
-    .map-container {
-        margin-bottom: 1.5rem;
-        margin-top: -70px;
-    }
-    
-    .social-icons {
-        display: flex;
-        justify-content: center;
-        gap: 1rem;
-        margin-top: auto;
-        padding-top: 1rem;
-    }
-    
-    .social-icons img {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-    
-    .notes {
-        background: #fff;
-        padding: 1.5rem;
-        border-radius: 8px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        border: 2px solid #B78E80;
-        margin-top: 1rem;
-    }
-    
-    .left-notes {
-        grid-column: 1;
-    }
-    
-    .right-notes {
-        grid-column: 2;
-    }
-    
-    .notes h3 {
-        color: #B78E80;
-        text-align: center;
-        margin-bottom: 1rem;
-    }
-    
-    .notes ul {
-        list-style-type: none;
-        padding-left: 1.2rem;
-    }
-    
-    .notes li {
-        position: relative;
-        margin-bottom: 0.5rem;
-    }
-    
-    .notes li:before {
-        content: "•";
-        color: #B78E80;
-        position: absolute;
-        left: 0;
-    }
-    
-    @media (max-width: 768px) {
-        .booking-container {
-            grid-template-columns: 1fr;
-        }
         
-        .left-notes, .right-notes {
-            grid-column: 1;
-        }
-    }
+        <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+            <a href="https://www.facebook.com/DungCii/" class="btn btn-secondary" style="padding: 0.75rem 1.25rem;">
+                <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="https://zalo.me/0837199654" class="btn btn-secondary" style="padding: 0.75rem 1.25rem;">
+                <img src="{% static 'images/zalo-icon.png' %}" alt="Zalo" style="width: 18px; height: 18px;">
+            </a>
+            <a href="https://www.instagram.com/egan_2910/" class="btn btn-secondary" style="padding: 0.75rem 1.25rem;">
+                <i class="fab fa-instagram"></i>
+            </a>
+        </div>
+    </div>
+</div>
 
-    
-    .modal {
-        display: none;
-        position: fixed;
-        z-index: 1000;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0,0,0,0.5);
-        overflow: auto;
-    }
+<div id="cod-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('cod-modal')">&times;</span>
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="width: 60px; height: 60px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <i class="fas fa-truck" style="font-size: 1.5rem; color: var(--white);"></i>
+            </div>
+            <h2 style="color: var(--dark);">Thanh toán COD</h2>
+            <p style="color: var(--gray-500);">Vui lòng nhập địa chỉ nhận hàng</p>
+        </div>
+        <div class="form-group">
+            <label for="cod-address"><i class="fas fa-map-marker-alt"></i> Địa chỉ giao hàng</label>
+            <input type="text" id="cod-address" placeholder="Nhập địa chỉ chi tiết">
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeModal('cod-modal')">Hủy</button>
+            <button type="button" class="btn" style="flex: 1;" onclick="processPayment('cod')">Xác nhận</button>
+        </div>
+    </div>
+</div>
 
-    .modal-content {
-        background: #fff;
-        margin: 15% auto;
-        padding: 20px;
-        border: 10px solid #B78E80;
-        border-radius: 8px;
-        width: 90%;
-        max-width: 500px;
-        position: relative;
-    }
+<div id="vnpay-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('vnpay-modal')">&times;</span>
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="width: 60px; height: 60px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <i class="fas fa-qrcode" style="font-size: 1.5rem; color: var(--white);"></i>
+            </div>
+            <h2 style="color: var(--dark);">Thanh toán QR Pay</h2>
+            <p style="color: var(--gray-500);">Quét mã QR hoặc chuyển khoản</p>
+        </div>
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <img src="{% static 'images/qr.png' %}" alt="QR Code" style="width: 180px; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
+        </div>
+        <div style="background: var(--gray-50); padding: 1rem; border-radius: var(--radius-lg); font-size: 0.9rem;">
+            <p style="margin-bottom: 0.5rem;"><strong>Tên TK:</strong> Quản Văn Dũng</p>
+            <p style="margin-bottom: 0.5rem;"><strong>Số TK:</strong> 29100388888</p>
+            <p style="margin-bottom: 0.5rem;"><strong>Ngân hàng:</strong> Techcombank</p>
+            <p style="margin: 0;"><strong>Nội dung:</strong> thanhtoan_donhang_computer_store</p>
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeModal('vnpay-modal')">Hủy</button>
+            <button type="button" class="btn" style="flex: 1;" onclick="processPayment('vnpay')">Đã thanh toán</button>
+        </div>
+    </div>
+</div>
 
-    .close {
-        color: #aaa;
-        float: right;
-        font-size: 28px;
-        font-weight: bold;
-        cursor: pointer;
-    }
-
-    .close:hover,
-    .close:focus {
-        color: #B78E80;
-        text-decoration: none;
-    }
-
-    .modal .form-header h2 {
-        margin-top: 0;
-    }
-
-    .modal .btn {
-        margin-top: 1rem;
-    }
-</style>
+<div id="success-modal" class="modal">
+    <div class="modal-content" style="text-align: center;">
+        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--success) 0%, #059669 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+            <i class="fas fa-check" style="font-size: 2rem; color: var(--white);"></i>
+        </div>
+        <h2 style="color: var(--dark); margin-bottom: 0.5rem;">Đặt hàng thành công!</h2>
+        <p style="color: var(--gray-500); margin-bottom: 1.5rem;">Cảm ơn bạn đã đặt hàng. Chúng tôi sẽ liên hệ sớm!</p>
+        <button type="button" class="btn btn-lg" onclick="completePayment()">Xem đơn hàng</button>
+    </div>
+</div>
 
 <script>
-    function submitBookingForm() {
-        console.log("Submit booking button clicked");
-        const form = document.getElementById('booking-form');
-        const service = document.getElementById('id_service').value;
-        const bookingDate = document.getElementById('id_booking_date').value;
+function submitBookingForm() {
+    const form = document.getElementById('booking-form');
+    const service = document.getElementById('id_service').value;
+    const bookingDate = document.getElementById('id_booking_date').value;
 
-        
-        if (!service) {
-            alert('Vui lòng chọn sản phẩm.');
-            return;
-        }
-        if (!bookingDate) {
-            alert('Vui lòng chọn ngày và giờ.');
-            return;
-        }
-        const now = new Date();
-        const selectedDate = new Date(bookingDate);
-        if (selectedDate < now) {
-            alert('Thời gian đặt lịch không thể trong quá khứ!');
-            return;
-        }
-
-        const formData = new FormData(form);
-        console.log("Form data:", Object.fromEntries(formData));
-        fetch("{% url 'bookings:book_now' %}", {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
-        .then(response => {
-            console.log("Response status:", response.status);
-            if (!response.ok) {
-                return response.text().then(text => {
-                    console.error("Error response:", text);
-                    throw new Error(`Lỗi server (mã ${response.status}). Vui lòng thử lại hoặc liên hệ hỗ trợ.`);
-                });
-            }
-            return response.json();
-        })
-        .then(data => {
-            console.log("Booking response:", data);
-            if (data.success && data.booking_id) {
-                document.getElementById('booking-id').value = data.booking_id;
-        
-                showPaymentMethodModal();
-            } else {
-                alert('Có lỗi xảy ra khi đặt hàng: ' + (data.error || 'Vui lòng thử lại.'));
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Có lỗi xảy ra khi đặt hàng: ' + error.message);
-        });
+    if (!service) {
+        alert('Vui lòng chọn sản phẩm.');
+        return;
     }
-
-    function showPaymentMethodModal() {
-        
-        const modal = document.createElement('div');
-        modal.id = 'payment-method-modal';
-        modal.className = 'modal';
-        modal.innerHTML = `
-            <div class="modal-content">
-                <span class="close" onclick="closeModal('payment-method-modal')">&times;</span>
-                <div class="form-header">
-                    <h2>Chọn phương thức thanh toán</h2>
-                    <p class="instruction">Vui lòng chọn phương thức thanh toán</p>
-                </div>
-                <div class="form-group">
-                    <label for="payment-method">Phương thức thanh toán</label>
-                    <select id="payment-method">
-                        <option value="cod">Thanh toán khi nhận hàng (COD)</option>
-                        <option value="vnpay">Thanh toán qua QR Pay</option>
-                    </select>
-                </div>
-                <button type="button" class="btn" onclick="proceedToPayment()">Tiếp tục</button>
-            </div>
-        `;
-        document.body.appendChild(modal);
-        modal.style.display = 'block';
+    if (!bookingDate) {
+        alert('Vui lòng chọn ngày nhận hàng.');
+        return;
     }
-
-    function proceedToPayment() {
-        const paymentMethod = document.getElementById('payment-method').value;
-        closeModal('payment-method-modal');
-        if (paymentMethod === 'cod') {
-            showModal('cod-modal');
-        } else if (paymentMethod === 'vnpay') {
-            showModal('vnpay-modal');
-        }
-    }
-
-    function processPayment(method) {
-        console.log("Payment button clicked for method:", method);
-        const bookingId = document.getElementById('booking-id').value;
-
-        if (!bookingId) {
-            alert('Không tìm thấy ID đặt hàng. Vui lòng thử lại.');
-            return;
-        }
-
-        if (method === 'cod') {
-            const address = document.getElementById('cod-address')?.value;
-            if (!address) {
-                alert('Vui lòng nhập địa chỉ giao hàng.');
-                return;
-            }
-        }
-
-        closeModal(method + '-modal');
-        showModal('success-modal');
-    }
-
-    function completePayment() {
-        const bookingId = document.getElementById('booking-id').value;
-        console.log("Payment completed for booking ID:", bookingId);
-        closeModal('success-modal');
-        window.location.href = `/bookings/${bookingId}/`;
-    }
-
-    function showModal(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-            modal.style.display = 'block';
-        }
-    }
-
-    function closeModal(modalId) {
-        const modal = document.getElementById(modalId);
-        if (modal) {
-            modal.style.display = 'none';
-            if (modalId === 'payment-method-modal') {
-                modal.remove(); 
-            }
-        }
-    }
-
     
-    window.onclick = function(event) {
-        const modals = document.getElementsByClassName('modal');
-        for (let modal of modals) {
-            if (event.target === modal) {
-                modal.style.display = 'none';
-                if (modal.id === 'payment-method-modal') {
-                    modal.remove();
-                }
-            }
+    const now = new Date();
+    const selectedDate = new Date(bookingDate);
+    if (selectedDate < now) {
+        alert('Thời gian không thể trong quá khứ!');
+        return;
+    }
+
+    const formData = new FormData(form);
+    fetch("{% url 'bookings:book_now' %}", {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+            'X-Requested-With': 'XMLHttpRequest'
         }
-    };
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.booking_id) {
+            document.getElementById('booking-id').value = data.booking_id;
+            showPaymentMethodModal();
+        } else {
+            alert('Có lỗi xảy ra: ' + (data.error || 'Vui lòng thử lại.'));
+        }
+    })
+    .catch(error => {
+        alert('Có lỗi xảy ra: ' + error.message);
+    });
+}
+
+function showPaymentMethodModal() {
+    const modal = document.createElement('div');
+    modal.id = 'payment-method-modal';
+    modal.className = 'modal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('payment-method-modal')">&times;</span>
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <div style="width: 60px; height: 60px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                    <i class="fas fa-credit-card" style="font-size: 1.5rem; color: var(--white);"></i>
+                </div>
+                <h2 style="color: var(--dark);">Phương thức thanh toán</h2>
+                <p style="color: var(--gray-500);">Chọn cách thanh toán phù hợp</p>
+            </div>
+            <div class="form-group">
+                <select id="payment-method" style="width: 100%;">
+                    <option value="cod">💵 Thanh toán khi nhận hàng (COD)</option>
+                    <option value="vnpay">📱 Thanh toán qua QR Pay</option>
+                </select>
+            </div>
+            <button type="button" class="btn btn-lg" style="width: 100%; margin-top: 1rem;" onclick="proceedToPayment()">
+                <i class="fas fa-arrow-right"></i> Tiếp tục
+            </button>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    modal.style.display = 'block';
+}
+
+function proceedToPayment() {
+    const paymentMethod = document.getElementById('payment-method').value;
+    closeModal('payment-method-modal');
+    if (paymentMethod === 'cod') {
+        showModal('cod-modal');
+    } else if (paymentMethod === 'vnpay') {
+        showModal('vnpay-modal');
+    }
+}
+
+function processPayment(method) {
+    const bookingId = document.getElementById('booking-id').value;
+    if (!bookingId) {
+        alert('Không tìm thấy ID đặt hàng.');
+        return;
+    }
+    if (method === 'cod') {
+        const address = document.getElementById('cod-address')?.value;
+        if (!address) {
+            alert('Vui lòng nhập địa chỉ giao hàng.');
+            return;
+        }
+    }
+    closeModal(method + '-modal');
+    showModal('success-modal');
+}
+
+function completePayment() {
+    const bookingId = document.getElementById('booking-id').value;
+    closeModal('success-modal');
+    window.location.href = `/bookings/${bookingId}/`;
+}
+
+function showModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) modal.style.display = 'block';
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = 'none';
+        if (modalId === 'payment-method-modal') modal.remove();
+    }
+}
+
+window.onclick = function(event) {
+    const modals = document.getElementsByClassName('modal');
+    for (let modal of modals) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+            if (modal.id === 'payment-method-modal') modal.remove();
+        }
+    }
+};
 </script>
 {% endblock %}

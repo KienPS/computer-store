@@ -1,352 +1,289 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block title %}Chat với chuyên viên - Điện Tử Xanh{% endblock %}
+{% block extra_css %}
+<style>
+.chat-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
 
-{% block title %}Chat với chuyên viên{% endblock %}
+.chat-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.chat-header h1 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.chat-box {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+}
+
+.chat-messages {
+    height: 450px;
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: var(--gray-50);
+}
+
+.message {
+    display: flex;
+    margin-bottom: 1rem;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message.user {
+    justify-content: flex-end;
+}
+
+.message-content {
+    max-width: 70%;
+    padding: 0.875rem 1.25rem;
+    border-radius: var(--radius-lg);
+    position: relative;
+}
+
+.message.bot .message-content {
+    background: var(--white);
+    color: var(--gray-800);
+    border: 1px solid var(--gray-200);
+    border-bottom-left-radius: 4px;
+}
+
+.message.user .message-content {
+    background: var(--gradient-primary);
+    color: var(--white);
+    border-bottom-right-radius: 4px;
+}
+
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0.75rem;
+    flex-shrink: 0;
+}
+
+.message.bot .message-avatar {
+    background: var(--gradient-primary);
+    color: var(--white);
+    order: -1;
+}
+
+.message.user .message-avatar {
+    background: var(--gray-200);
+    color: var(--gray-600);
+    order: 1;
+}
+
+.chat-input-container {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    background: var(--white);
+    border-top: 1px solid var(--gray-200);
+}
+
+.chat-input {
+    flex: 1;
+    padding: 0.875rem 1.25rem;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-full);
+    font-size: 0.95rem;
+    outline: none;
+    transition: var(--transition);
+}
+
+.chat-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+
+.chat-send-btn {
+    padding: 0.875rem 1.75rem;
+    background: var(--gradient-primary);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chat-send-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 0.5rem;
+}
+
+.typing-indicator span {
+    width: 8px;
+    height: 8px;
+    background: var(--gray-400);
+    border-radius: 50%;
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-8px); }
+}
+
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-200);
+}
+
+.quick-btn {
+    padding: 0.5rem 1rem;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.quick-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="chat-container">
     <div class="chat-header">
-        <h2>Chat với chuyên viên Điện Tử XANH</h2>
-        <p>Hỏi bất kỳ câu hỏi nào, chúng tôi sẽ hỗ trợ ngay!</p>
+        <h1><i class="fas fa-robot" style="color: var(--primary);"></i> Chat với AI Tư vấn</h1>
+        <p style="color: var(--gray-500); margin-top: 0.5rem;">Hỏi bất cứ điều gì về sản phẩm và dịch vụ của chúng tôi</p>
     </div>
-
-    <div class="chat-body" id="chat-body">
-        <div class="message bot-message">
-            <span>Xin chào! Chọn một câu hỏi dưới đây hoặc nhập câu hỏi của bạn:</span>
+    
+    <div class="chat-box">
+        <div class="chat-messages" id="chat-messages">
+            <div class="message bot">
+                <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                <div class="message-content">
+                    Xin chào! 👋 Tôi là trợ lý AI của Điện Tử Xanh. Tôi có thể giúp bạn tìm kiếm sản phẩm, tư vấn cấu hình hoặc giải đáp thắc mắc. Bạn cần hỗ trợ gì?
+                </div>
+            </div>
         </div>
-    </div>
-
-    <div class="chat-suggestions">
-        <button class="suggestion-btn" onclick="sendSuggestion('Làm thế nào để đặt hàng?')">Làm thế nào để đặt hàng?</button>
-        <button class="suggestion-btn" onclick="sendSuggestion('Chính sách bảo hành như thế nào?')">Chính sách bảo hành như thế nào?</button>
-        <button class="suggestion-btn" onclick="sendSuggestion('Tôi có thể đổi trả sản phẩm không?')">Tôi có thể đổi trả sản phẩm không?</button>
-        <button class="suggestion-btn" onclick="sendSuggestion('Liên hệ hỗ trợ qua đâu?')">Liên hệ hỗ trợ qua đâu?</button>
-    </div>
-    <div class="chat-footer">
-        <input type="text" id="user-input" placeholder="Nhập tin nhắn..." onkeypress="if(event.key === 'Enter') sendUserMessage()">
-        <button onclick="sendUserMessage()">Gửi</button>
-    </div>
-
-    <div class="chat-platforms">
-        <p>Hoặc liên hệ trực tiếp qua:</p>
-        <div class="chat-icons">
-            <a href="https://m.me/549411884921223" target="_blank">
-                <img src="{% static 'images/facebook-icon.jpg' %}" alt="Facebook">
-                <span>Facebook</span>
-            </a>
-            <a href="https://www.instagram.com/direct/t/113131340078911" target="_blank">
-                <img src="{% static 'images/instagram-icon.jpg' %}" alt="Instagram">
-                <span>Instagram</span>
-            </a>
-            <a href="https://zalo.me/0702664640" target="_blank">
-                <img src="{% static 'images/zalo-icon.png' %}" alt="Zalo">
-                <span>Zalo</span>
-            </a>
+        
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="sendQuickMessage('Tư vấn laptop văn phòng')">💼 Laptop văn phòng</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Laptop gaming giá tốt')">🎮 Laptop gaming</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Chính sách bảo hành')">🛡️ Bảo hành</button>
+            <button class="quick-btn" onclick="sendQuickMessage('Hỗ trợ trả góp')">💳 Trả góp</button>
+        </div>
+        
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Nhập tin nhắn..." onkeypress="handleKeyPress(event)">
+            <button class="chat-send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i> Gửi
+            </button>
         </div>
     </div>
 </div>
 
-<style>
-    .chat-container {
-        max-width: 600px;
-        margin: 40px auto;
-        background: #fff;
-        border-radius: 10px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-        overflow: hidden;
-        font-family: Arial, sans-serif;
-    }
-
-    .chat-header {
-        background: #B78E80;
-        color: white;
-        padding: 15px;
-        text-align: center;
-    }
-
-    .chat-body {
-        height: 400px;
-        overflow-y: auto;
-        padding: 20px;
-        background: #f1f0f0;
-    }
-
-    .message {
-        margin-bottom: 15px;
-        padding: 10px 15px;
-        border-radius: 15px;
-        max-width: 70%;
-        line-height: 1.4;
-    }
-
-    .bot-message {
-        background: #e6e6e6;
-        margin-right: auto;
-    }
-
-    .user-message {
-        background: #B78E80;
-        color: white;
-        margin-left: auto;
-    }
-
-    .chat-suggestions {
-        padding: 10px 20px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        background: #fff;
-        border-top: 1px solid #ddd;
-    }
-
-    .suggestion-btn {
-        padding: 8px 15px;
-        background: #f0f0f0;
-        border: none;
-        border-radius: 20px;
-        cursor: pointer;
-        transition: transform 0.2s ease, background 0.2s ease;
-        animation: suggestion-pop 0.3s ease;
-    }
-
-    .suggestion-btn:hover {
-        background: #B78E80;
-        color: white;
-        transform: scale(1.05);
-    }
-
-    @keyframes suggestion-pop {
-        0% { transform: scale(0.8); opacity: 0; }
-        100% { transform: scale(1); opacity: 1; }
-    }
-
-    .chat-footer {
-        display: flex;
-        padding: 10px;
-        border-top: 1px solid #ddd;
-        background: #fff;
-    }
-
-    .chat-footer input {
-        flex: 1;
-        padding: 10px;
-        border: 1px solid #ddd;
-        border-radius: 20px;
-        margin-right: 10px;
-    }
-
-    .chat-footer button {
-        padding: 10px 20px;
-        background: #B78E80;
-        color: white;
-        border: none;
-        border-radius: 20px;
-        cursor: pointer;
-    }
-
-    .chat-footer button:hover {
-        background: #9a766a;
-    }
-
-    .chat-platforms {
-        text-align: center;
-        padding: 20px;
-        background: #f9f9f9;
-        border-top: 1px solid #ddd;
-    }
-
-    .chat-icons {
-        display: flex;
-        justify-content: center;
-        gap: 20px;
-        margin-top: 10px;
-    }
-
-    .chat-icons a {
-        text-decoration: none;
-        color: #333;
-        text-align: center;
-    }
-
-    .chat-icons img {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        transition: transform 0.2s ease;
-    }
-
-    .chat-icons img:hover {
-        transform: scale(1.1);
-    }
-
-    .chat-icons span {
-        display: block;
-        margin-top: 5px;
-    }
-</style>
-
 <script>
-    const responses = {
-        "đặt hàng": {
-            keywords: ["đặt", "hàng"],
-            suggestion: "Làm thế nào để đặt hàng?",
-            response: "Để đặt hàng, bạn vào trang 'Dịch vụ', chọn sản phẩm mong muốn, nhấp 'Đặt ngay' và điền thông tin. Sau đó, chúng tôi sẽ liên hệ xác nhận!"
+function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+    if (!message) return;
+    
+    addMessage(message, 'user');
+    input.value = '';
+    
+    showTyping();
+    
+    fetch('{% url "chat:expert" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
         },
-        "bảo hành": {
-            keywords: ["bảo", "hành"],
-            suggestion: "Chính sách bảo hành như thế nào?",
-            response: "Sản phẩm của chúng tôi có bảo hành từ 6-12 tháng tùy loại. Vui lòng mang sản phẩm đến cửa hàng hoặc liên hệ để được hỗ trợ."
-        },
-        "đổi trả": {
-            keywords: ["đổi", "trả"],
-            suggestion: "Tôi có thể đổi trả sản phẩm không?",
-            response: "Bạn có thể đổi trả trong vòng 7 ngày nếu sản phẩm còn nguyên vẹn và có lỗi từ nhà sản xuất. Liên hệ qua Zalo hoặc Facebook để được hướng dẫn."
-        },
-        "liên hệ": {
-            keywords: ["liên", "hệ"],
-            suggestion: "Liên hệ hỗ trợ qua đâu?",
-            response: "Bạn có thể liên hệ qua Facebook, Instagram, hoặc Zalo ở các biểu tượng bên dưới. Chúng tôi phản hồi trong vòng 24 giờ!"
-        },
-        "giao hàng": {
-            keywords: ["giao", "hàng"],
-            suggestion: "Sản phẩm có giao hàng không?",
-            response: "Chúng tôi hỗ trợ giao hàng toàn quốc. Phí giao hàng tùy thuộc vào khu vực, vui lòng liên hệ để biết chi tiết."
-        },
-        "khuyến mãi": {
-            keywords: ["khuyến", "mãi", "giảm", "giá", "tích", "điểm"],
-            suggestion: "Hiện tại có khuyến mãi gì không?",
-            response: `Hiện tại chúng tôi đang triển khai chương trình **tích điểm đổi quà** dành cho khách hàng thân thiết:\n
-- ✅ **10 điểm**: Tặng bàn phím hoặc balo tiện dụng  
-- ✅ **20 điểm**: Tặng bàn máy tính  
-- ✅ **30 điểm**: Tặng mô hình nhân vật cao cấp  
-- ✅ **50 điểm**: Tặng màn hình máy tính 27 inch\n
-Mỗi lần mua hàng bạn sẽ được cộng **10 điểm**, và chúng tôi sẽ cập nhật điểm tích lũy trên hệ thống.  
-Hãy theo dõi fanpage và website để không bỏ lỡ các chương trình ưu đãi hấp dẫn khác!`
-        },
-        "giờ làm việc": {
-            keywords: ["giờ", "mở", "cửa", "làm", "việc"],
-            suggestion: "Giờ làm việc của cửa hàng là gì?",
-            response: "Chúng tôi làm việc từ **8:00 đến 20:00** tất cả các ngày trong tuần, bao gồm cả Chủ nhật. Hãy đến cửa hàng hoặc đặt hàng online bất cứ lúc nào trong khung giờ này nhé!"
-        },
-        "thanh toán": {
-            keywords: ["thanh", "toán", "trả", "tiền"],
-            suggestion: "Có thể thanh toán như thế nào?",
-            response: "Bạn có thể thanh toán bằng tiền mặt khi nhận hàng (COD), chuyển khoản ngân hàng hoặc quét mã QR. Các phương thức này sẽ được nhân viên hướng dẫn cụ thể khi đặt hàng."
-        },
-        "tư vấn": {
-            keywords: ["tư", "vấn", "cấu", "hình"],
-            suggestion: "Tôi cần tư vấn cấu hình máy tính?",
-            response: "Bạn đang cần máy để làm việc, học tập hay chơi game? Hãy gửi yêu cầu qua Zalo: 0837199654 - Dũng, nhân viên kỹ thuật sẽ tư vấn cấu hình phù hợp với nhu cầu và ngân sách của bạn!"
-        },
-        "sản phẩm": {
-            keywords: ["sản", "phẩm", "loại", "có"],
-            suggestion: "Bạn có những sản phẩm nào?",
-            response: "Chúng tôi cung cấp đa dạng các sản phẩm như: máy tính để bàn, laptop, linh kiện PC, thiết bị văn phòng, và phụ kiện công nghệ. Bạn có thể xem chi tiết tại mục 'Sản phẩm' trên website!"
-        },
-        "lắp đặt": {
-            keywords: ["lắp", "đặt", "tận", "nhà", "setup"],
-            suggestion: "Có hỗ trợ lắp đặt tận nhà không?",
-            response: "Chúng tôi hỗ trợ lắp đặt máy tính, thiết bị tại nhà trong khu vực TP.HCM. Vui lòng cung cấp địa chỉ và thời gian thuận tiện để chúng tôi sắp xếp kỹ thuật viên đến hỗ trợ!"
-        },
-        "mua từ xa": {
-            keywords: ["mua", "từ", "xa", "online", "không", "đến", "cửa", "hàng"],
-            suggestion: "Tôi ở xa thì mua hàng như thế nào?",
-            response: "Bạn hoàn toàn có thể đặt hàng online qua website, fanpage hoặc Zalo. Chúng tôi sẽ xác nhận đơn, gửi ảnh thực tế sản phẩm, và giao hàng tận nơi toàn quốc."
-        },
-        "bảo mật": {
-            keywords: ["bảo", "mật", "thông", "tin"],
-            suggestion: "Thông tin cá nhân của tôi có được bảo mật không?",
-            response: "Chúng tôi cam kết bảo mật tuyệt đối thông tin cá nhân và đơn hàng của bạn. Dữ liệu không chia sẻ với bên thứ ba. Mọi thao tác đều tuân thủ chính sách riêng tư của hệ thống."
-        }
-    };
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideTyping();
+        addMessage(data.response || 'Xin lỗi, tôi chưa hiểu câu hỏi của bạn.', 'bot');
+    })
+    .catch(() => {
+        hideTyping();
+        addMessage('Đã có lỗi xảy ra. Vui lòng thử lại sau.', 'bot');
+    });
+}
 
-   
-    let answeredQuestions = [];
+function sendQuickMessage(msg) {
+    document.getElementById('chat-input').value = msg;
+    sendMessage();
+}
 
-    function sendSuggestion(question) {
-        const chatBody = document.getElementById('chat-body');
-        
-       
-        const userMessage = document.createElement('div');
-        userMessage.className = 'message user-message';
-        userMessage.innerHTML = `<span>${question}</span>`;
-        chatBody.appendChild(userMessage);
+function addMessage(text, type) {
+    const container = document.getElementById('chat-messages');
+    const msg = document.createElement('div');
+    msg.className = `message ${type}`;
+    msg.innerHTML = `
+        <div class="message-avatar"><i class="fas fa-${type === 'bot' ? 'robot' : 'user'}"></i></div>
+        <div class="message-content">${text}</div>
+    `;
+    container.appendChild(msg);
+    container.scrollTop = container.scrollHeight;
+}
 
-       
-        let matchedKey = null;
-        for (const key in responses) {
-            if (responses[key].suggestion === question && !answeredQuestions.includes(key)) {
-                matchedKey = key;
-                break;
-            }
-        }
+function showTyping() {
+    const container = document.getElementById('chat-messages');
+    const typing = document.createElement('div');
+    typing.id = 'typing';
+    typing.className = 'message bot';
+    typing.innerHTML = `
+        <div class="message-avatar"><i class="fas fa-robot"></i></div>
+        <div class="message-content">
+            <div class="typing-indicator"><span></span><span></span><span></span></div>
+        </div>
+    `;
+    container.appendChild(typing);
+    container.scrollTop = container.scrollHeight;
+}
 
-       
-        let responseText = matchedKey ? responses[matchedKey].response : "Xin vui lòng nói đúng trọng tâm dịch vụ.";
-        if (matchedKey) {
-            answeredQuestions.push(matchedKey);
-        }
-        console.log('User sent suggestion:', question);
-        console.log('Matched key:', matchedKey);
-        console.log('Response text:', responseText);
+function hideTyping() {
+    const typing = document.getElementById('typing');
+    if (typing) typing.remove();
+}
 
-     
-        setTimeout(() => {
-            const botMessage = document.createElement('div');
-            botMessage.className = 'message bot-message';
-            botMessage.innerHTML = `<span>${responseText}</span>`;
-            chatBody.appendChild(botMessage);
-            chatBody.scrollTop = chatBody.scrollHeight;
-        }, 500);
-    }
-
-    function sendUserMessage() {
-        const input = document.getElementById('user-input');
-        const message = input.value.trim().toLowerCase();
-        
-        if (!message) return;
-
-        const chatBody = document.getElementById('chat-body');
-        
-       
-        const userMessage = document.createElement('div');
-        userMessage.className = 'message user-message';
-        userMessage.innerHTML = `<span>${message}</span>`;
-        chatBody.appendChild(userMessage);
-        input.value = '';
-
-      
-        let responseText = "Xin vui lòng nói đúng trọng tâm dịch vụ.";
-        let matchedKey = null;
-
-       
-        for (const key in responses) {
-            const { keywords } = responses[key];
-            if (keywords.some(kw => message.includes(kw)) && !answeredQuestions.includes(key)) {
-                matchedKey = key;
-                responseText = responses[key].response;
-                break;
-            }
-        }
-
-        
-        if (matchedKey) {
-            answeredQuestions.push(matchedKey);
-        }
-
-       
-        if (answeredQuestions.length >= Object.keys(responses).length && !matchedKey) {
-            responseText = "Nhân viên tư vấn hiện đang offline. Vui lòng liên hệ qua Facebook, Instagram hoặc Zalo.";
-        }
-
-      
-        setTimeout(() => {
-            const botMessage = document.createElement('div');
-            botMessage.className = 'message bot-message';
-            botMessage.innerHTML = `<span>${responseText}</span>`;
-            chatBody.appendChild(botMessage);
-            chatBody.scrollTop = chatBody.scrollHeight;
-        }, 500);
-    }
+function handleKeyPress(e) {
+    if (e.key === 'Enter') sendMessage();
+}
 </script>
 {% endblock %}

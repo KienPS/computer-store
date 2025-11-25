@@ -1,23 +1,87 @@
 {% extends 'base.html' %}
-
+{% load static %}
+{% block title %}{{ category.name }} - Mẹo máy tính{% endblock %}
 {% block content %}
-<section class="category-tips">
-    <h1>Mẹo làm đẹp: {{ category.name }}</h1>
-    <p class="category-description">{{ category.description }}</p>
-    
-    <div class="tip-grid">
-        {% for tip in tips %}
-        <div class="tip-card">
-            {% if tip.image %}
-            <img src="{{ tip.image.url }}" alt="{{ tip.title }}" class="tip-image">
-            {% endif %}
-            <h3><a href="{{ tip.get_absolute_url }}">{{ tip.title }}</a></h3>
-            <p>{{ tip.content|truncatewords:30 }}</p>
-            <a href="{{ tip.get_absolute_url }}" class="btn-small">Xem thêm</a>
+<div style="text-align: center; margin-bottom: 2rem;">
+    <h1 style="display: inline-flex; align-items: center; gap: 0.75rem;">
+        <i class="fas fa-folder-open" style="color: var(--primary);"></i> {{ category.name }}
+    </h1>
+    {% if category.description %}
+    <p style="color: var(--gray-500); max-width: 600px; margin: 1rem auto 0;">{{ category.description }}</p>
+    {% endif %}
+</div>
+
+<div class="breadcrumb" style="justify-content: center; display: flex;">
+    <a href="{% url 'services:home' %}">Trang chủ</a> &raquo;
+    <a href="{% url 'tips:list' %}">Mẹo máy tính</a> &raquo;
+    {{ category.name }}
+</div>
+
+{% if categories %}
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-bottom: 2rem;">
+    <a href="{% url 'tips:list' %}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        Tất cả
+    </a>
+    {% for cat in categories %}
+    <a href="{% url 'tips:category' cat.slug %}" class="btn {% if category == cat %}{% else %}btn-secondary{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+        {{ cat.name }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if tips %}
+<div class="tip-grid">
+    {% for tip in tips %}
+    <div class="tip-card">
+        {% if tip.image %}
+        <img src="{{ tip.image.url }}" alt="{{ tip.title }}" class="tip-image">
+        {% else %}
+        <div class="tip-image" style="background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-lightbulb" style="font-size: 3rem; color: var(--white); opacity: 0.8;"></i>
         </div>
-        {% empty %}
-        <p>Chưa có mẹo nào trong danh mục này.</p>
-        {% endfor %}
+        {% endif %}
+        <div style="padding: 1.25rem;">
+            <span style="display: inline-block; background: var(--gray-100); color: var(--primary); padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.75rem;">
+                {{ tip.category.name }}
+            </span>
+            <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">{{ tip.title|truncatechars:50 }}</h3>
+            <p style="color: var(--gray-600); font-size: 0.9rem; margin-bottom: 1rem;">{{ tip.content|truncatechars:100|striptags }}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--gray-400); font-size: 0.8rem;">
+                    <i class="far fa-calendar"></i> {{ tip.created_at|date:"d/m/Y" }}
+                </span>
+                <a href="{{ tip.get_absolute_url }}" class="btn-detail">
+                    Đọc thêm <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
     </div>
-</section>
+    {% endfor %}
+</div>
+
+{% if tips.has_other_pages %}
+<div class="pagination">
+    {% if tips.has_previous %}
+        <a href="?page=1"><i class="fas fa-angle-double-left"></i></a>
+        <a href="?page={{ tips.previous_page_number }}"><i class="fas fa-angle-left"></i></a>
+    {% endif %}
+    <span class="current">Trang {{ tips.number }} / {{ tips.paginator.num_pages }}</span>
+    {% if tips.has_next %}
+        <a href="?page={{ tips.next_page_number }}"><i class="fas fa-angle-right"></i></a>
+        <a href="?page={{ tips.paginator.num_pages }}"><i class="fas fa-angle-double-right"></i></a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div style="text-align: center; padding: 4rem 2rem;">
+    <i class="fas fa-file-alt" style="font-size: 5rem; color: var(--gray-300); margin-bottom: 1.5rem;"></i>
+    <h3 style="color: var(--gray-500); margin-bottom: 0.5rem;">Chưa có bài viết</h3>
+    <p style="color: var(--gray-400);">Danh mục này chưa có bài viết nào.</p>
+    <a href="{% url 'tips:list' %}" class="btn" style="margin-top: 1rem;">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+{% endif %}
 {% endblock %}

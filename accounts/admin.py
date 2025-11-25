@@ -1,10 +1,17 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin, GroupAdmin as BaseGroupAdmin
 from .models import CustomUser, LoyaltyPoints, Voucher  
 from bookings.models import Booking
 from django.utils import timezone
+from django.contrib.auth.models import Group
 
-class CustomUserAdmin(UserAdmin):
+from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
+from unfold.admin import ModelAdmin
+
+
+admin.site.unregister(Group)
+
+class CustomUserAdmin(BaseUserAdmin, ModelAdmin):
     list_display = ('username', 'email', 'first_name', 'last_name', 'user_type', 'is_staff')
     list_filter = ('user_type', 'is_staff', 'is_superuser')
     fieldsets = (
@@ -22,10 +29,18 @@ class CustomUserAdmin(UserAdmin):
     search_fields = ('username', 'email', 'first_name', 'last_name')
     ordering = ('username',)
 
+    form = UserChangeForm
+    add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
+
+
+@admin.register(Group)
+class GroupAdmin(BaseGroupAdmin, ModelAdmin):
+    pass
 
 
 @admin.register(LoyaltyPoints)
-class LoyaltyPointsAdmin(admin.ModelAdmin):
+class LoyaltyPointsAdmin(ModelAdmin):
     list_display = ('user', 'points', 'last_updated', 'get_completed_bookings')
     search_fields = ('user__username', 'user__email')
     list_filter = ('last_updated',)

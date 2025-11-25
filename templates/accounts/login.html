@@ -1,34 +1,53 @@
 {% extends 'base.html' %}
 {% load static %} 
+{% block title %}Đăng nhập - Điện Tử Xanh{% endblock %}
 {% block content %}
 <section class="auth-form">
     <div class="form-container">
         <div class="auth-avatar">
             <img src="{% static 'images/default-avartar.jpg' %}" alt="Avatar">
         </div>
-        <h2 class="welcome-title">Welcome to Điện Tử XANH!</h2>
+        <h2 class="welcome-title">Chào mừng đến Điện Tử Xanh!</h2>
+        
+        {% if form.errors %}
+        <div class="alert error">
+            <i class="fas fa-exclamation-circle"></i>
+            Tên đăng nhập hoặc mật khẩu không đúng.
+        </div>
+        {% endif %}
         
         <form method="post" class="login-form">
             {% csrf_token %}
             
             <div class="form-group">
-                <input type="text" name="username" placeholder="Tài khoản" required>
+                <label for="username"><i class="fas fa-user"></i> Tài khoản</label>
+                <input type="text" name="username" id="username" placeholder="Nhập tên đăng nhập" required>
             </div>
             
             <div class="form-group">
-                <input type="password" name="password" placeholder="Mật khẩu" required>
-                <div class="form-options">
-                    <div class="remember-me">
-                        <input type="checkbox" id="remember" name="remember">
-                        <label for="remember">Nhớ mật khẩu</label>
-                    </div>
-                    <a href="{% url 'accounts:password_reset' %}" class="forgot-password">Quên mật khẩu?</a>
-                </div>
+                <label for="password"><i class="fas fa-lock"></i> Mật khẩu</label>
+                <input type="password" name="password" id="password" placeholder="Nhập mật khẩu" required>
             </div>
             
-            <button type="submit" class="btn-login login-btn">ĐĂNG NHẬP</button>
-            <a href="{% url 'accounts:register' %}" class="btn register-btn">ĐĂNG KÝ</a>
+            <div class="form-options">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Nhớ đăng nhập</label>
+                </div>
+                <a href="{% url 'accounts:password_reset' %}" class="forgot-password">Quên mật khẩu?</a>
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; padding: 0.875rem; font-size: 1rem; margin-top: 1rem;">
+                <i class="fas fa-sign-in-alt"></i> ĐĂNG NHẬP
+            </button>
         </form>
+        
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-200); text-align: center;">
+            <p style="color: var(--gray-500); margin-bottom: 1rem;">Chưa có tài khoản?</p>
+            <a href="{% url 'accounts:register' %}" class="btn btn-outline" style="width: 100%; padding: 0.875rem;">
+                <i class="fas fa-user-plus"></i> ĐĂNG KÝ NGAY
+            </a>
+        </div>
     </div>
 </section>
 {% endblock %}

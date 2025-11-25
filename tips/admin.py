@@ -1,8 +1,9 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 from .models import BeautyTip, BeautyTipCategory
 from django.utils.html import format_html
 
-class BeautyTipCategoryAdmin(admin.ModelAdmin):
+class BeautyTipCategoryAdmin(ModelAdmin):
     list_display = ('name', 'description_short')
     search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}  
@@ -10,7 +11,7 @@ class BeautyTipCategoryAdmin(admin.ModelAdmin):
         return obj.description[:50] + '...' if len(obj.description) > 50 else obj.description
     description_short.short_description = 'Mô tả'
 
-class BeautyTipAdmin(admin.ModelAdmin):
+class BeautyTipAdmin(ModelAdmin):
     list_display = ('title', 'category', 'is_featured', 'created_at', 'views', 'image_preview')
     list_filter = ('category', 'is_featured', 'created_at')
     search_fields = ('title', 'content')

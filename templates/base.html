@@ -4,144 +4,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Mẹo máy tính{% endblock %}</title>
+    <title>{% block title %}Điện Tử Xanh{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}?v={% now 'U' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
 </head>
-<script>
-    function toggleDropdown(event) {
-        event.preventDefault();
-        var dropdown = document.getElementById("userDropdown");
-        dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
-    }
-
-    
-    window.addEventListener("click", function(e) {
-        const dropdown = document.getElementById("userDropdown");
-        if (!e.target.closest(".dropdown")) {
-            dropdown.style.display = "none";
-        }
-    });
-</script>
-<style>
-.avatar {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.dropdown {
-    position: relative;
-    display: inline-block;
-}
-
-.dropdown-menu {
-    display: none;
-    position: absolute;
-    right: 0;
-    background-color: #fff;
-    min-width: 150px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    z-index: 1000;
-    border-radius: 8px;
-    padding: 8px 0;
-    list-style: none;
-    text-align: left;
-}
-
-.dropdown-menu li {
-    padding: 2px 4px;
-}
-
-.dropdown-menu li a {
-    text-decoration: none;
-    color: #333;
-    display: block;
-}
-
-.dropdown-menu li:hover {
-    background-color: #f0f0f0;
-}
-
-</style>
 <body>
-    <header style="background-image: url('{% static 'images/navbar.jpg' %}');">
-
-
-        <div class="header-top" >
-            <div class="logo-circle">
-                <img src="{% static 'images/logodientuxanh.png' %}" alt="Woods Spa Logo" class="logo-img">
-            </div>
-            <h1 class="brand-name">ĐIỆN TỬ XANH</h1>
-            <div class="contact-icon">
-                <a href="#contact">
-                    <img src="{% static 'images/contact.png' %}" alt="Liên hệ">
+    <header>
+        <div class="header-top">
+            <a href="{% url 'services:home' %}" style="display: flex; align-items: center; gap: 1rem; text-decoration: none;">
+                <div class="logo-circle">
+                    <img src="{% static 'images/logodientuxanh.png' %}" alt="Logo" class="logo-img">
+                </div>
+                <h1 class="brand-name">ĐIỆN TỬ XANH</h1>
+            </a>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <a href="{% url 'bookings:book_now' %}" class="experience-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    ĐẶT HÀNG NGAY
                 </a>
+                
+                <div class="contact-icon">
+                    <a href="#contact">
+                        <img src="{% static 'images/contact.png' %}" alt="Liên hệ">
+                    </a>
+                </div>
             </div>
-        </div>  
-
-        <div class="header-bottom">
-            <a href="{% url 'bookings:book_now' %}" class="experience-btn">TRẢI NGHIỆM NGAY</a>
         </div>
 
-       
         <nav>
             <ul class="nav-list">
-                <li><a href="{% url 'services:home' %}">Trang chủ</a></li>
-                <li><a href="{% url 'chat:expert' %}">Chat chuyên viên</a></li>
-                <li><a href="{% url 'services:list' %}">Sản phẩm</a></li>
-                <li><a href="{% url 'bookings:book_now' %}">Đặt hàng</a></li>
-                <li><a href="{% url 'tips:list' %}">Mẹo máy tính</a></li>
+                <li><a href="{% url 'services:home' %}"><i class="fas fa-home"></i> Trang chủ</a></li>
+                <li><a href="{% url 'chat:expert' %}"><i class="fas fa-comments"></i> Chat chuyên viên</a></li>
+                <li><a href="{% url 'services:list' %}"><i class="fas fa-laptop"></i> Sản phẩm</a></li>
+                <li><a href="{% url 'bookings:book_now' %}"><i class="fas fa-cart-plus"></i> Đặt hàng</a></li>
+                <li><a href="{% url 'tips:list' %}"><i class="fas fa-lightbulb"></i> Mẹo máy tính</a></li>
                 {% if user.is_authenticated %}
                 <li class="dropdown">
                     <a href="#" onclick="toggleDropdown(event)">
                         <img src="{% static 'images/default-avartar.jpg' %}" alt="Avatar" class="avatar">
                     </a>
                     <ul class="dropdown-menu" id="userDropdown">
-                        <li><a href="{% url 'accounts:profile' %}">Hồ sơ</a></li>
-                        <li><a href="{% url 'accounts:user_logout' %}">Đăng xuất</a></li>
+                        <li><a href="{% url 'accounts:profile' %}"><i class="fas fa-user"></i> Hồ sơ</a></li>
+                        <li><a href="{% url 'accounts:user_logout' %}"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
                     </ul>
                 </li>
                 {% else %}
-                    <li><a href="{% url 'accounts:login' %}">Đăng nhập</a></li>
-                    <li><a href="{% url 'accounts:register' %}">Đăng ký</a></li>
+                <li><a href="{% url 'accounts:login' %}"><i class="fas fa-sign-in-alt"></i> Đăng nhập</a></li>
+                <li><a href="{% url 'accounts:register' %}"><i class="fas fa-user-plus"></i> Đăng ký</a></li>
                 {% endif %}
             </ul>
         </nav>
     </header>
 
     <main>
+        {% if messages %}
+        <div class="messages-container" style="margin-bottom: 1.5rem;">
+            {% for message in messages %}
+            <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}" style="margin-bottom: 0.5rem;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
         {% block content %}{% endblock %}
     </main>
 
-    <footer>
+    <footer id="contact">
         <div class="footer-content">
             <div class="footer-section">
-                <h3>Đại diện: Quản Văn Dũng - Hỗ trợ: Ngô Quang Hạnh</h3>
-                <p>02 Hồ Nghinh, Phước Mỹ, Sơn Trà, tp. Đà Nẵng</p>
-                <p>Điện thoại: 0837199654</p>
+                <h3>Liên hệ</h3>
+                <p><i class="fas fa-user"></i> Đại diện: Quản Văn Dũng</p>
+                <p><i class="fas fa-map-marker-alt"></i> 02 Hồ Nghinh, Phước Mỹ, Sơn Trà, Đà Nẵng</p>
+                <p><i class="fas fa-phone"></i> 0837199654</p>
+                <p><i class="fas fa-envelope"></i> info@dientuxanh.com</p>
             </div>
             <div class="footer-section">
-                <h3>Bản quyền & điều khoản</h3>
-                <p>Giá trên đã bao gồm 5% phí dịch vụ và 10% tip</p>
-                <p>Nếu bạn muốn thay đổi hoặc hủy bỏ lịch hẹn vui lòng liên hệ trước</p>
-                <p>Chính sách hủy phụ thuộc vào loại dịch vụ và thời điểm ưu đãi</p>
+                <h3>Chính sách</h3>
+                <p>Giá trên đã bao gồm thuế VAT</p>
+                <p>Bảo hành chính hãng 12-24 tháng</p>
+                <p>Đổi trả trong 7 ngày nếu lỗi nhà sản xuất</p>
+                <p>Hỗ trợ trả góp 0% lãi suất</p>
             </div>
             <div class="footer-section">
-                <h3>Mạng xã hội</h3>
+                <h3>Kết nối</h3>
                 <div class="social-icons">
-                    <a href="https://www.facebook.com/DungCii/"><img src="/static/images/facebook-icon.jpg" alt="Facebook"></a>
-                    <a href="https://www.instagram.com/egan_2910/"><img src="/static/images/instagram-icon.jpg" alt="Instagram"></a>
-                    <a href="https://zalo.me/0837199654"><img src="/static/images/zalo-icon.png" alt="Zalo"></a>
+                    <a href="https://www.facebook.com/DungCii/" title="Facebook">
+                        <img src="{% static 'images/facebook-icon.jpg' %}" alt="Facebook">
+                    </a>
+                    <a href="https://www.instagram.com/egan_2910/" title="Instagram">
+                        <img src="{% static 'images/instagram-icon.jpg' %}" alt="Instagram">
+                    </a>
+                    <a href="https://zalo.me/0837199654" title="Zalo">
+                        <img src="{% static 'images/zalo-icon.png' %}" alt="Zalo">
+                    </a>
                 </div>
             </div>
         </div>
         <div class="copyright">
-            <p>&copy; 2025 Điện Tử XANH Center. All rights reserved.</p>
+            <p>&copy; 2025 Điện Tử XANH. All rights reserved.</p>
         </div>
     </footer>
     
+    <script>
+        function toggleDropdown(event) {
+            event.preventDefault();
+            var dropdown = document.getElementById("userDropdown");
+            dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+        }
+        
+        window.addEventListener("click", function(e) {
+            const dropdown = document.getElementById("userDropdown");
+            if (dropdown && !e.target.closest(".dropdown")) {
+                dropdown.style.display = "none";
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,46 +1,105 @@
 {% extends 'base.html' %}
-{% block title %}Trang chủ{% endblock %}
+{% load static %}
+{% block title %}Trang chủ - Điện Tử Xanh{% endblock %}
 {% block content %}
 <section class="hero">
     <div class="heart-image-title">
-        <img src="/static/images/logo_dien_tu_xanh.jpg" alt="Heart" class="heart-image">
-        
-      </div>
+        <img src="{% static 'images/logo_dien_tu_xanh.jpg' %}" alt="Điện Tử Xanh" class="heart-image">
+    </div>
       
     <section class="about">
         <h2>ĐIỆN TỬ XANH - Nâng tầm công nghệ, đồng hành cùng bạn</h2>
-        <p>ĐIỆN TỬ XANH tự hào là điểm đến uy tín hàng đầu trong lĩnh vực phân phối laptop chất lượng, nơi bạn dễ dàng tìm thấy thiết bị phù hợp cho học tập, công việc và giải trí. Với đội ngũ tư vấn viên am hiểu công nghệ, nhiệt tình và luôn đặt lợi ích khách hàng lên hàng đầu, chúng tôi cam kết mang đến những sản phẩm chính hãng, giá cả cạnh tranh và dịch vụ hậu mãi chuyên nghiệp.
-
-            Tại ĐIỆN TỬ XANH, mỗi mẫu laptop đều được chọn lọc kỹ lưỡng từ các thương hiệu hàng đầu như Dell, HP, ASUS, Lenovo và Apple. Chúng tôi cung cấp đa dạng các dòng máy từ phổ thông đến cao cấp, laptop gaming, laptop văn phòng và cả máy cũ được kiểm định nghiêm ngặt.
-            
-            Không chỉ là nơi bán laptop, ĐIỆN TỬ XANH còn mang đến trải nghiệm mua sắm dễ dàng, hỗ trợ trả góp linh hoạt, bảo hành tận nơi và dịch vụ kỹ thuật đáng tin cậy. Chúng tôi luôn đồng hành cùng bạn trong suốt quá trình sử dụng, giúp bạn khai thác tối đa hiệu suất của thiết bị.
-            
-            Hãy đến và cảm nhận sự khác biệt tại ĐIỆN TỬ XANH – nơi công nghệ gặp gỡ chất lượng và niềm tin được xây dựng từ sự tận tâm!</p>
+        <p>ĐIỆN TỬ XANH tự hào là điểm đến uy tín hàng đầu trong lĩnh vực phân phối laptop và thiết bị công nghệ chất lượng. Với đội ngũ tư vấn viên am hiểu công nghệ, nhiệt tình và luôn đặt lợi ích khách hàng lên hàng đầu, chúng tôi cam kết mang đến những sản phẩm chính hãng, giá cả cạnh tranh và dịch vụ hậu mãi chuyên nghiệp.</p>
     </section>
-    <a href="{% url 'bookings:book_now' %}" class="btn">Đặt hàng ngay</a>
+    
+    <a href="{% url 'bookings:book_now' %}" class="btn btn-lg" style="background: var(--white); color: var(--primary); font-weight: 700;">
+        <i class="fas fa-shopping-cart"></i> Đặt hàng ngay
+    </a>
 </section>
 
-<section class="services">
+<section class="services" style="text-align: center;">
     <div class="highlighted-title">
-        Sản Phẩm Nổi Bật
+        <i class="fas fa-fire"></i> Sản Phẩm Nổi Bật
     </div>
-    <div class="highlighted-subtitle">
-        Một số sản phẩm được đặt hàng nhiều nhất
-    </div>
+    <p class="highlighted-subtitle">Những sản phẩm được khách hàng tin tưởng lựa chọn nhiều nhất</p>
+    
     <div class="service-grid">
         {% for service in services %}
         <div class="service-card">
             {% if service.image %}
             <img src="{{ service.image.url }}" alt="{{ service.name }}" class="service-image">
+            {% else %}
+            <div class="service-image" style="background: var(--gray-200); display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-laptop" style="font-size: 3rem; color: var(--gray-400);"></i>
+            </div>
             {% endif %}
-            <h3>{{ service.name |truncatechars:40 }}</h3>
-            <p>{{ service.description|truncatechars:60 }}</p>
-            <p class="price">{{ service.price }} VND</p>
-            <a href="{% url 'bookings:book_now' %}?service={{ service.id }}" class="btn">Đặt hàng</a>
+            <h3>{{ service.name|truncatechars:40 }}</h3>
+            {% if service.category %}
+            <span class="service-category">{{ service.category.name }}</span>
+            {% endif %}
+            <p>{{ service.description|truncatechars:80 }}</p>
+            <div class="service-meta">
+                <span class="price">{{ service.price|floatformat:0 }} VNĐ</span>
+            </div>
+            <div class="service-actions">
+                <a href="{{ service.get_absolute_url }}" class="btn btn-secondary">
+                    <i class="fas fa-eye"></i> Chi tiết
+                </a>
+                <a href="{% url 'bookings:book_now' %}?service={{ service.id }}" class="btn">
+                    <i class="fas fa-cart-plus"></i> Đặt hàng
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+            <i class="fas fa-box-open" style="font-size: 4rem; color: var(--gray-300); margin-bottom: 1rem;"></i>
+            <p style="color: var(--gray-500);">Chưa có sản phẩm nào.</p>
         </div>
         {% endfor %}
     </div>
+    
+    {% if services %}
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'services:list' %}" class="btn btn-lg btn-outline">
+            <i class="fas fa-th-large"></i> Xem tất cả sản phẩm
+        </a>
+    </div>
+    {% endif %}
 </section>
 
-
+<section style="background: var(--gray-100); padding: 3rem 2rem; margin: 3rem -2rem; border-radius: var(--radius-xl);">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: var(--dark);">
+        <i class="fas fa-star" style="color: var(--warning);"></i> Tại sao chọn chúng tôi?
+    </h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; max-width: 1000px; margin: 0 auto;">
+        <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 60px; height: 60px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <i class="fas fa-shield-alt" style="font-size: 1.5rem; color: var(--white);"></i>
+            </div>
+            <h4 style="margin-bottom: 0.5rem;">Chính hãng 100%</h4>
+            <p style="color: var(--gray-600); font-size: 0.9rem;">Cam kết sản phẩm chính hãng, nguồn gốc rõ ràng</p>
+        </div>
+        <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 60px; height: 60px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <i class="fas fa-truck" style="font-size: 1.5rem; color: var(--white);"></i>
+            </div>
+            <h4 style="margin-bottom: 0.5rem;">Giao hàng nhanh</h4>
+            <p style="color: var(--gray-600); font-size: 0.9rem;">Giao hàng toàn quốc trong 24-48h</p>
+        </div>
+        <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 60px; height: 60px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <i class="fas fa-headset" style="font-size: 1.5rem; color: var(--white);"></i>
+            </div>
+            <h4 style="margin-bottom: 0.5rem;">Hỗ trợ 24/7</h4>
+            <p style="color: var(--gray-600); font-size: 0.9rem;">Đội ngũ tư vấn nhiệt tình, chuyên nghiệp</p>
+        </div>
+        <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 60px; height: 60px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <i class="fas fa-sync-alt" style="font-size: 1.5rem; color: var(--white);"></i>
+            </div>
+            <h4 style="margin-bottom: 0.5rem;">Đổi trả dễ dàng</h4>
+            <p style="color: var(--gray-600); font-size: 0.9rem;">Đổi trả trong 7 ngày nếu lỗi nhà sản xuất</p>
+        </div>
+    </div>
+</section>
 {% endblock %}

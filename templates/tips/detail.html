@@ -1,98 +1,86 @@
 {% extends 'base.html' %}
-
+{% load static %}
+{% block title %}{{ tip.title }} - Điện Tử Xanh{% endblock %}
 {% block content %}
-<article class="tip-detail">
-    <div class="tip-header">
-        <div class="breadcrumb">
-            <a href="{% url 'tips:list' %}">Mẹo máy tính</a> &raquo;
-            {% if tip.category %}
-            <a href="{% url 'tips:category' tip.category.slug %}">{{ tip.category.name }}</a> &raquo;
-            {% endif %}
-            <span>{{ tip.title }}</span>
-        </div>
-        
-        <h1>{{ tip.title }}</h1>
-        
-        <div class="tip-meta">
-            <span class="date">{{ tip.created_at|date:"d/m/Y" }}</span>
-            {% if tip.category %}
-            <span class="category">{{ tip.category.name }}</span>
-            {% endif %}
-            <span class="views">{{ tip.views }} lượt xem</span>
-        </div>
+<div class="tip-detail">
+    <div class="breadcrumb">
+        <a href="{% url 'services:home' %}">Trang chủ</a> &raquo;
+        <a href="{% url 'tips:list' %}">Mẹo máy tính</a> &raquo;
+        {% if tip.category %}
+        <a href="{% url 'tips:category' tip.category.slug %}">{{ tip.category.name }}</a> &raquo;
+        {% endif %}
+        {{ tip.title|truncatechars:30 }}
     </div>
-    
-    <div class="tip-content">
+
+    <article>
+        <header class="tip-header">
+            <h1>{{ tip.title }}</h1>
+            <div class="tip-meta">
+                <span><i class="far fa-calendar"></i> {{ tip.created_at|date:"d/m/Y" }}</span>
+                {% if tip.category %}
+                <span><i class="far fa-folder"></i> {{ tip.category.name }}</span>
+                {% endif %}
+                {% if tip.author %}
+                <span><i class="far fa-user"></i> {{ tip.author.get_full_name }}</span>
+                {% endif %}
+            </div>
+        </header>
+
         {% if tip.image %}
         <div class="featured-image">
             <img src="{{ tip.image.url }}" alt="{{ tip.title }}">
         </div>
         {% endif %}
-        
-        <div class="content">
-            {{ tip.content|linebreaks }}
-        </div>
-    </div>
-    
-    <div class="tip-footer">
-        <div class="tags">
-            {% for tag in tip.tags.all %}
-            <a href="{% url 'tips:tag' tag.slug %}" class="tag">{{ tag.name }}</a>
-            {% endfor %}
-        </div>
-        
-        <div class="share-buttons">
-            <span>Chia sẻ:</span>
-            <a href="#" class="social-share facebook">Facebook</a>
-            <a href="#" class="social-share twitter">Twitter</a>
-            <a href="#" class="social-share zalo">Zalo</a>
-        </div>
-    </div>
-</article>
 
-<section class="related-tips">
-    <h2>Mẹo liên quan</h2>
-    <div class="tip-grid">
-        {% for tip in related_tips %}
-        <div class="tip-card">
-            {% if tip.image %}
-            <img src="{{ tip.image.url }}" alt="{{ tip.title }}" class="tip-image">
-            {% endif %}
-            <h3><a href="{{ tip.get_absolute_url }}">{{ tip.title }}</a></h3>
-            <p>{{ tip.excerpt }}</p>
-            <a href="{{ tip.get_absolute_url }}" class="btn">Xem thêm</a>
+        <div class="tip-content">
+            {{ tip.content|safe }}
         </div>
-        {% empty %}
-        <p>Chưa có mẹo liên quan.</p>
+
+        <footer class="tip-footer">
+            <div class="tags">
+                {% if tip.category %}
+                <a href="{% url 'tips:category' tip.category.slug %}" class="tag">
+                    <i class="fas fa-tag"></i> {{ tip.category.name }}
+                </a>
+                {% endif %}
+            </div>
+            <div class="share-buttons">
+                <span style="color: var(--gray-500); font-size: 0.9rem;">Chia sẻ:</span>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="social-share facebook">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ tip.title }}" target="_blank" class="social-share twitter">
+                    <i class="fab fa-twitter"></i>
+                </a>
+            </div>
+        </footer>
+    </article>
+</div>
+
+{% if related_tips %}
+<section class="related-tips" style="max-width: 800px; margin: 3rem auto;">
+    <h2 style="margin-bottom: 1.5rem;">
+        <i class="fas fa-bookmark" style="color: var(--primary);"></i> Bài viết liên quan
+    </h2>
+    <div class="tip-grid" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));">
+        {% for related in related_tips %}
+        <div class="tip-card">
+            {% if related.image %}
+            <img src="{{ related.image.url }}" alt="{{ related.title }}" class="tip-image" style="height: 140px;">
+            {% else %}
+            <div class="tip-image" style="height: 140px; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-lightbulb" style="font-size: 2rem; color: var(--white);"></i>
+            </div>
+            {% endif %}
+            <div style="padding: 1rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">{{ related.title|truncatechars:40 }}</h3>
+                <a href="{{ related.get_absolute_url }}" class="btn-detail" style="margin: 0; padding: 0.4rem 0.75rem;">
+                    Đọc thêm <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
         {% endfor %}
     </div>
 </section>
-
-<aside class="tip-sidebar">
-    <div class="sidebar-section">
-        <h3>Mẹo nổi bật</h3>
-        <ul class="featured-tips">
-            {% for tip in featured_tips %}
-            <li>
-                <a href="{{ tip.get_absolute_url }}">{{ tip.title }}</a>
-                <span class="date">{{ tip.created_at|date:"d/m/Y" }}</span>
-            </li>
-            {% endfor %}
-        </ul>
-    </div>
-    
-    <div class="sidebar-section">
-        <h3>Danh mục phổ biến</h3>
-        <ul class="popular-categories">
-            {% for category in popular_categories %}
-            <li>
-                <a href="{% url 'tips:category' category.slug %}">
-                    {{ category.name }}
-                    <span class="count">({{ category.tip_count }})</span>
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-    </div>
-</aside>
+{% endif %}
 {% endblock %}

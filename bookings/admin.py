@@ -1,4 +1,5 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 from .models import Booking
 from django.utils.html import format_html
 from django.db.models import F
@@ -6,7 +7,7 @@ from accounts.models import LoyaltyPoints
 from django.utils import timezone
 
 @admin.register(Booking)
-class BookingAdmin(admin.ModelAdmin):
+class BookingAdmin(ModelAdmin):
     list_display = ('customer', 'service', 'booking_date', 'status_badge', 'created_at', 'points_awarded')
     list_filter = ('status', 'service', 'booking_date', 'points_awarded')
     search_fields = ('customer__username', 'customer__email', 'service__name')

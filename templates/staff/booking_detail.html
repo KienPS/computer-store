@@ -1,33 +1,83 @@
 {% extends 'staff/base.html' %}
 
-{% block title %}Chi tiết Đơn hàng #{{ booking.id }}{% endblock %}
+{% block title %}Chi tiết đơn hàng #{{ booking.id }}{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <h1 class="h3 mb-4 text-gray-800">Chi tiết Đơn hàng #{{ booking.id }}</h1>
-    
-    <div class="card shadow mb-4">
-        <div class="card-body">
-            <p><strong>Sản phẩm:</strong> {{ booking.service.name }}</p>
-            <p><strong>Khách hàng:</strong> {{ booking.customer.get_full_name }}</p>
-            <p><strong>Ngày đặt:</strong> {{ booking.booking_date|date:"M d, Y H:i" }}</p>
-            <p><strong>Trạng thái:</strong> 
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'accounts:staff_dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Đơn hàng #{{ booking.id }}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Thông tin đơn hàng #{{ booking.id }}</h5>
                 <span class="badge bg-{{ booking.get_status_class }}">{{ booking.get_status_display }}</span>
-            </p>
-            
-            <form method="post">
-                {% csrf_token %}
-                <div class="form-group">
-                    <label for="status">Cập nhật trạng thái</label>
-                    <select name="status" id="status" class="form-control">
-                        {% for value, label in booking.STATUS_CHOICES %}
-                        <option value="{{ value }}" {% if booking.status == value %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Khách hàng</label>
+                        <p class="mb-0"><strong>{{ booking.customer.get_full_name }}</strong></p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Số điện thoại</label>
+                        <p class="mb-0">{{ booking.customer.phone_number|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Sản phẩm</label>
+                        <p class="mb-0">{{ booking.service.name }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Giá</label>
+                        <p class="mb-0" style="color: var(--primary); font-weight: 600;">{{ booking.service.price|floatformat:0 }} VNĐ</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Ngày đặt</label>
+                        <p class="mb-0">{{ booking.created_at|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Ngày nhận hàng</label>
+                        <p class="mb-0">{{ booking.booking_date|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    {% if booking.notes %}
+                    <div class="col-12">
+                        <label class="text-muted small">Ghi chú</label>
+                        <p class="mb-0">{{ booking.notes }}</p>
+                    </div>
+                    {% endif %}
                 </div>
-                <button type="submit" class="btn btn-primary">Cập nhật</button>
-                <a href="{% url 'accounts:staff_dashboard' %}" class="btn btn-secondary">Quay lại</a>
-            </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Cập nhật trạng thái</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'accounts:staff_update_booking_status' booking.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Trạng thái mới</label>
+                        <select name="status" class="form-select">
+                            <option value="pending" {% if booking.status == 'pending' %}selected{% endif %}>Chờ xác nhận</option>
+                            <option value="confirmed" {% if booking.status == 'confirmed' %}selected{% endif %}>Đã xác nhận</option>
+                            <option value="completed" {% if booking.status == 'completed' %}selected{% endif %}>Hoàn thành</option>
+                            <option value="cancelled" {% if booking.status == 'cancelled' %}selected{% endif %}>Đã hủy</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-lg me-1"></i> Cập nhật
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>
